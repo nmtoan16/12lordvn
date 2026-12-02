@@ -88,3 +88,38 @@ test('six distinct hero effects, sound and reduced motion settings persist',asyn
 test('defeat returns to command without losing earned credits or XP',async({browser})=>{
  const p=E.newProfile();p.credits=1234;p.xp=500;p.battle=E.newBattle(p,0,21);p.battle.player.hp=0;p.battle.status='lost';const {page,context}=await seeded(browser,p);await page.locator('[data-action=resume]').click();await expect(page.locator('#dialog')).toContainText('Chúng ta vẫn còn cơ hội.');await page.locator('[data-dialog=claim]').click();const saved=await page.evaluate(()=>Afterglow.state());expect(saved.credits).toBe(1234);expect(saved.xp).toBe(500);expect(saved.battle).toBe(null);await context.close();
 });
+test('mobile HUD locks board coordinates with zero shift when burn, stun, reflect or boss phases appear',async({browser})=>{
+ const vp={width:390,height:655};
+ const p1=E.newProfile();p1.unlocked=11;p1.settings.reduced=true;p1.battle=E.newBattle(p1,1,42);p1.battle.player.mana=30;
+ const {page,context}=await seeded(browser,p1,{viewport:vp,hasTouch:true});
+ // Verify map size stays 100% invariant across switching mission briefings (0, 5, 11)
+ const mapRect=()=>page.locator('#world-map').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,h:r.height,w:r.width};});
+ const m0=await mapRect();
+ for(const id of [0,5,11]){await page.locator(`[data-action=mission][data-id="${id}"]`).click();const cur=await mapRect();expect(Math.abs(cur.top-m0.top)).toBeLessThan(.1);expect(Math.abs(cur.h-m0.h)).toBeLessThan(.1);}
+ // Enter clean battle (no status pills) and record exact board & skill coordinates
+ await page.locator('[data-action=resume]').click();
+ const measure=()=>page.evaluate(()=>{const b=document.querySelector('.board-shell').getBoundingClientRect(),s=document.querySelector('.skill-list').getBoundingClientRect();return {bTop:b.top,bH:b.height,sTop:s.top,sBottom:s.bottom};});
+ const clean=await measure();
+ // Cast Lyra Skill 2 (applies Burn x3 on enemy) -> board must NOT shift down!
+ await page.locator('[data-action=cast][data-id="1"]').click();await ready(page);
+ await expect(page.locator('.status-pill.burn').first()).toBeVisible();
+ const afterBurn=await measure();
+ expect(Math.abs(afterBurn.bTop-clean.bTop)).toBeLessThan(.1);
+ expect(Math.abs(afterBurn.bH-clean.bH)).toBeLessThan(.1);
+ expect(Math.abs(afterBurn.sTop-clean.sTop)).toBeLessThan(.1);
+ await context.close();
+ // Stress test Boss Varkhos (phase 3 + burn + stun + reflect + seed III + enemy intent ready + chain/overcharged) at exact same 390x655 viewport
+ const p2=E.newProfile();p2.unlocked=11;p2.modules=[3,3,3,3,3,3];p2.equipped=[0,1,3];p2.settings.reduced=true;
+ p2.battle=E.newBattle(p2,11,77);p2.battle.phase=3;p2.battle.chain=4;p2.battle.specials[0]=3;
+ p2.battle.player.burn=2;p2.battle.player.reflect=2;p2.battle.enemy.burn=3;p2.battle.enemy.stun=1;p2.battle.enemy.mana=18;
+ const s2=await seeded(browser,p2,{viewport:vp,hasTouch:true});
+ await s2.page.locator('[data-action=resume]').click();
+ await expect(s2.page.locator('.boss-phases')).toBeVisible();
+ await expect(s2.page.locator('.status-pill')).toHaveCount(5);
+ const loaded=await s2.page.evaluate(()=>{const b=document.querySelector('.board-shell').getBoundingClientRect(),s=document.querySelector('.skill-list').getBoundingClientRect();return {bTop:b.top,bH:b.height,sTop:s.top,sBottom:s.bottom};});
+ expect(Math.abs(loaded.bTop-clean.bTop)).toBeLessThan(.1);
+ expect(Math.abs(loaded.bH-clean.bH)).toBeLessThan(.1);
+ expect(Math.abs(loaded.sTop-clean.sTop)).toBeLessThan(.1);
+ expect(loaded.sBottom).toBeLessThanOrEqual(vp.height);
+ await s2.context.close();
+});

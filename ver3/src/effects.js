@@ -67,7 +67,7 @@ export function createEffects(settings,isPaused){
    beams.push({x1:cx,y1:minY-10,x2:cx,y2:maxY+10,w:12,color:'#ffe680',life:.3,maxLife:.3});
   }else{
    const playerBox=document.getElementById('player')?.getBoundingClientRect();
-   const tx=playerBox?playerBox.left+playerBox.width/2:cx,ty=playerBox?playerBox.top+90:cy;
+   const tx=playerBox?playerBox.left+playerBox.width/2:cx,ty=playerBox?playerBox.top+Math.min(90,playerBox.height*.45):cy;
    rects.slice(0,12).forEach(r=>beams.push({x1:r.x+r.width/2,y1:r.y+r.height/2,x2:tx,y2:ty,w:6,color,life:.32,maxLife:.32}));
   }
   rects.forEach((r,idx)=>{if(idx%2===0)burst(r.x+r.width/2,r.y+r.height/2,color,6,'cross');});
@@ -76,9 +76,12 @@ export function createEffects(settings,isPaused){
  function float(side,value,color){
   if(!value)return;
   const box=document.getElementById(side?'enemy':'player')?.getBoundingClientRect();if(!box)return;
-  const slot=(floatOffset++%4),el=document.createElement('span');
+  const slot=(floatOffset++%4),mob=innerWidth<=760,el=document.createElement('span');
+  const rawX=box.left+box.width*(mob?.18:.34)+(slot%2)*(mob?20:32);
+  const clampedX=Math.max(8,Math.min(innerWidth-(mob?118:170),rawX));
+  const topY=box.top+(mob?22:40)+slot*(mob?15:22);
   el.className='damage-number';
-  el.style.cssText=`left:${box.left+box.width*.34+(slot%2)*32}px;top:${box.top+40+slot*22}px;color:${color}`;
+  el.style.cssText=`left:${clampedX}px;top:${topY}px;color:${color}`;
   el.textContent=value;document.body.append(el);setTimeout(()=>el.remove(),1200);
  }
 
