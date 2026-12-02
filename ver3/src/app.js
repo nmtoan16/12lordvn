@@ -1,6 +1,6 @@
-import {HEROES,MISSIONS,MODULES,TILES,ENDING,MAP_NODES} from './content.js';import * as E from './engine.js';import * as Store from './storage.js';import {command,battleView,boardHTML,briefingInnerHTML,playerStatsHTML,enemyStatsHTML,boardHeadHTML,skillListHTML,tileLabel,portrait,esc} from './views.js';import {createEffects} from './effects.js';
+import {HEROES,MISSIONS,MODULES,TILES,ENDING,MAP_NODES} from './content.js';import * as E from './engine.js';import * as Store from './storage.js';import {command,battleView,boardHTML,briefingInnerHTML,playerStatsHTML,enemyStatsHTML,boardHeadHTML,skillListHTML,tileLabel,portrait,esc,icon} from './views.js';import {createEffects} from './effects.js';
 let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error('Storage blocked');},setItem(){throw Error('Storage blocked');}};}
-const $=id=>document.getElementById(id),loaded=Store.load(storage);let rawBlocked=!!loaded.blocked;let profile=loaded.profile,blocked=!!loaded.blocked,view='command',selected=profile.unlocked,busy=false,paused=false,cell=-1,aiTimer=null,toastTimer,dialogAction=null,epoch=0;
+const $=id=>document.getElementById(id),loaded=Store.load(storage);let rawBlocked=!!loaded.blocked;let profile=loaded.profile,blocked=!!loaded.blocked,view='command',mobileTab='map',selected=profile.unlocked,busy=false,paused=false,cell=-1,aiTimer=null,toastTimer,dialogAction=null,epoch=0;
 const fx=createEffects(()=>profile.settings,()=>paused);
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4000);}
 function persist(){try{Store.save(storage,profile);return true;}catch{blocked=true;paused=true;fx.stop();toast('Không ghi được tiến trình. Hãy xuất bản lưu và kiểm tra dung lượng trình duyệt.');return false;}}
@@ -58,6 +58,7 @@ function patchFighter(el,nextStatsHTML,shielded,burning){
 function render(opts={}){
  document.body.classList.toggle('reduced',profile.settings.reduced);
  document.body.classList.toggle('paused',paused);
+ document.body.dataset.view=view;
  $('level').textContent='CẤP '+E.level(profile.xp);
  $('credits').textContent=profile.credits.toLocaleString('vi-VN')+' ◈';
  if(view==='battle'&&profile.battle){
@@ -77,14 +78,14 @@ function render(opts={}){
   const bHead=existing.querySelector('.board-head');if(bHead)bHead.innerHTML=boardHeadHTML(s,paused);
   const pBtn=$('pause-btn');if(pBtn)pBtn.textContent=paused?'Tiếp tục':'Tạm dừng';
   const sList=existing.querySelector('.skill-list');if(sList)sList.innerHTML=skillListHTML(s,isLocked,paused);
-  const mFeed=$('mobile-feed-text');if(mFeed)mFeed.textContent='📡 '+(s.log[0]||'Sẵn sàng chiến đấu.');
+  const mFeed=$('mobile-feed-text');if(mFeed)mFeed.textContent=s.log[0]||'Sẵn sàng chiến đấu.';
   if(!opts.skipBoard){
    const boardEl=existing.querySelector('.board');
    const bData=opts.boardOverride||s.board,spData=opts.specialsOverride||s.specials;
    syncBoardDOM(boardEl,bData,isLocked||paused||s.turn===1||s.status!=='playing',cell,spData);
   }
  }else{
-  $('app').innerHTML=command(profile,selected,blocked);
+  $('app').innerHTML=command(profile,selected,blocked,mobileTab);
  }
 }
 
@@ -175,7 +176,7 @@ async function perform(action,enemy=false){
 function tacticalLog(){
  const s=profile.battle;if(!s)return;stopAI();
  const h=HEROES.find(x=>x.id===s.team[s.active]),bench=s.team.filter((_,i)=>i!==s.active).map(id=>HEROES.find(x=>x.id===id));
- modal(`<span class="eyebrow">BẢNG CHIẾN THUẬT TRỰC TIẾP</span><h2>${h.name} · ${h.role}</h2><p><b>Nội tại chính:</b> ${h.passive}${bench.length?`<br><b>Chi viện dự bị:</b> ${bench.map(b=>`${b.name} (${b.subPassive.replace('Dự bị: ','')})`).join(' · ')}`:''}</p><div class="skill-description"><b>Module đang hiệu lực:</b><br>${s.loadout.map(i=>`${MODULES[i].name} ${['','I','II','III'][s.tiers[i]]}${s.tiers[i]===3?' (✦ '+MODULES[i].awakened+')':''}`).join('<br>')||'Chưa lắp module.'}</div><h3 style="margin-top:18px">Nhật ký giao tranh gần nhất</h3><ul style="padding-left:18px;font-size:12px;color:#b4c3ce;line-height:1.7">${s.log.slice(0,10).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`);
+ modal(`<span class="eyebrow">BẢNG CHIẾN THUẬT TRỰC TIẾP</span><h2>${h.name} · ${h.role}</h2><p><b>Nội tại chính:</b> ${h.passive}${bench.length?`<br><b>Chi viện dự bị:</b> ${bench.map(b=>`${b.name} (${b.subPassive.replace('Dự bị: ','')})`).join(' · ')}`:''}</p><div class="skill-description"><b>Module đang hiệu lực:</b><br>${s.loadout.map(i=>`${MODULES[i].name} ${['','I','II','III'][s.tiers[i]]}${s.tiers[i]===3?' (✦ '+MODULES[i].awakened+')':''}`).join('<br>')||'Chưa lắp module.'}</div><div class="legend" style="justify-content:flex-start;margin-top:12px">${TILES.map(t=>`<span>${icon(t.icon)}${t.short}</span>`).join('')}</div><h3 style="margin-top:14px">Nhật ký giao tranh gần nhất</h3><ul style="padding-left:18px;font-size:12px;color:#b4c3ce;line-height:1.6">${s.log.slice(0,8).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`);
 }
 
 let walkToken=0;
@@ -207,7 +208,7 @@ async function travelToMission(targetId,fromOverride=null){
 function showResult(){const s=profile.battle,m=MISSIONS[s.mission];stopAI();if(s.status==='won'){
  const r=s.receipt;modal(`<span class="eyebrow">NHIỆM VỤ HOÀN THÀNH</span><h2 class="victory">${m.id===11?'BÌNH MINH TRỞ LẠI.':'TÍN HIỆU ĐÃ SÁNG.'}</h2><p>${m.outro}</p><div class="brief-stats"><span>TÍN DỤNG<b>+${r?.credits||0} ◈</b></span><span>KINH NGHIỆM<b>+${r?.xp||0} XP</b></span></div>${m.id===11?ENDING.map(line=>dialogLine(line)).join(''):''}<div class="dialog-actions"><button class="primary" data-dialog="claim">${m.id===11?'Trở về thành phố':'Về trung tâm →'}</button></div>`,()=>{const prev=m.id;if(m.id===11)profile.endingSeen=true;profile.battle=null;selected=prev;persist();goHome();if(profile.unlocked!==prev)setTimeout(()=>travelToMission(profile.unlocked,prev),120);});
  }else modal('<span class="eyebrow">TÍN HIỆU GIÁN ĐOẠN</span><h2>Chúng ta vẫn còn cơ hội.</h2><p>Không mất tín dụng hoặc EXP đã có. Đổi thành viên, nâng module hoặc thử một hướng ghép khác.</p><div class="dialog-actions"><button class="primary" data-dialog="claim">Về trung tâm</button></div>',()=>{profile.battle=null;persist();goHome();});}
-function goHome(){epoch++;busy=false;paused=false;stopAI();fx.stop();close();view='command';render();window.scrollTo(0,0);}
+function goHome(){epoch++;busy=false;paused=false;stopAI();fx.stop();close();view='command';mobileTab='map';render();window.scrollTo(0,0);}
 function resume(){if(!profile.battle)return;epoch++;busy=false;paused=false;view='battle';close();$('app').innerHTML='';render();window.scrollTo(0,0);if(profile.battle.status!=='playing')showResult();else scheduleAI();}
 const dialogLine=line=>{const [speaker,...words]=line.split('|');return `<div class="dialog-line"><b>${esc(speaker)}</b>${esc(words.join('|'))}</div>`;};
 function launch(){if(blocked)return;if(profile.battle?.status==='playing'&&!confirm('Thay trận đang lưu bằng nhiệm vụ mới? Tiến trình chiến dịch đã hoàn thành vẫn được giữ.'))return;
@@ -222,8 +223,17 @@ function selectCell(i){const s=profile.battle;if(!s||s.status!=='playing'||busy|
 function togglePause(){if(view!=='battle')return;paused=!paused;document.body.classList.toggle('paused',paused);if(paused){stopAI();fx.stop();}if(!busy)render();if(!paused)scheduleAI();}
 document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||button.disabled)return;if(button.dataset.cell!==undefined){if(performance.now()<ignoreClickUntil)return;selectCell(+button.dataset.cell);return;}const id=button.dataset.id,action=button.dataset.action,d=button.dataset.dialog;
  try{if(d){if(d==='claim'){const fn=dialogAction;close();fn?.();}else if(d==='sound'||d==='reduced'){profile.settings[d]=!profile.settings[d];if(!blocked)persist();render();settings();if(d==='sound')fx.tone();}else if(d==='export')exportSave();else if(d==='import')$('import-file').click();else if(d==='reset'&&confirm('Tạo hành trình mới? Bản lưu hiện tại sẽ được thay thế; hãy xuất bản lưu trước nếu cần giữ.')){epoch++;profile=E.newProfile();blocked=false;rawBlocked=false;selected=0;persist();goHome();}return;}
-  if(action==='campaign')$('campaign')?.scrollIntoView({behavior:fx.reduced()?'instant':'smooth'});
-  if(action==='jump')$(id)?.scrollIntoView({behavior:fx.reduced()?'instant':'smooth'});
+  if(action==='mob-tab'){
+   mobileTab=id;
+   const cmd=document.querySelector('.command');if(cmd)cmd.dataset.tab=mobileTab;
+   document.querySelectorAll('.mobile-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.id===mobileTab));
+   return;
+  }
+  if(action==='campaign'){$('campaign')?.scrollIntoView({behavior:fx.reduced()?'instant':'smooth'});}
+  if(action==='jump'){
+   if(innerWidth<=760){mobileTab=id==='crew-sec'?'crew':'modules';render();return;}
+   $(id)?.scrollIntoView({behavior:fx.reduced()?'instant':'smooth'});
+  }
   if(action==='team'){if(blocked)return;const at=profile.team.indexOf(id);if(at>=0){if(profile.team.length===1)throw Error('Cần ít nhất một anh hùng.');profile.team.splice(at,1);}else{if(profile.team.length===3)throw Error('Đội đã đủ 3 người. Bỏ chọn một người trước.');profile.team.push(id);}persist();render();}
   if(action==='mission'){travelToMission(+id);}
   if(action==='launch')launch();if(action==='resume')resume();

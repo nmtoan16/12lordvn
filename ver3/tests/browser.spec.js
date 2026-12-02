@@ -10,9 +10,23 @@ async function noOverflow(page){expect(await page.evaluate(()=>document.document
 for(const width of [375,768,1440])test(`responsive ${width}: complete art, campaign, battle, no overflow`,async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
  await page.setViewportSize({width,height:1000});await page.goto(base);await page.waitForFunction(()=>window.Afterglow);await page.waitForLoadState('networkidle');await expect(page.locator('.hero-card')).toHaveCount(6);await noOverflow(page);
- await page.screenshot({path:`evidence/home-${width}.png`,fullPage:width===375});
+ if(width===375){
+  for(const tab of ['crew','modules','map']){
+   await page.locator(`[data-action=mob-tab][data-id=${tab}]`).click();
+   expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+ }
+ await page.screenshot({path:`evidence/home-${width}.png`,fullPage:width!==375});
  await page.locator('[data-action=launch]').click();await expect(page.locator('.dialog-line')).toHaveCount(3);await page.locator('[data-dialog=claim]').click();await page.locator('.board').waitFor();await noOverflow(page);await expect(page.locator('.tile')).toHaveCount(64);
  if(width===375){
+  for(const [vw,vh] of [[390,655],[375,555],[375,1000]]){
+   await page.setViewportSize({width:vw,height:vh});
+   const fit=await page.evaluate(()=>{
+    const doc=document.documentElement,skills=[...document.querySelectorAll('.skill')].map(el=>el.getBoundingClientRect()),tiles=[...document.querySelectorAll('.tile')].map(el=>el.getBoundingClientRect());
+    return doc.scrollHeight<=innerHeight&&doc.scrollWidth<=innerWidth&&skills.length===3&&skills.every(r=>r.top>=0&&r.bottom<=innerHeight&&r.height>=36)&&tiles.length===64&&tiles.every(r=>r.top>=0&&r.bottom<=innerHeight&&Math.abs(r.width-r.height)<=1.5);
+   });
+   expect(fit).toBe(true);
+  }
   const skillBottom=await page.locator('.skill-list').evaluate(el=>el.getBoundingClientRect().bottom);
   expect(skillBottom).toBeLessThan(812);
   await page.locator('[data-action=tactical-log]').click();

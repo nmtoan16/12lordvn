@@ -240,3 +240,14 @@ flowchart TD
 3. **Bố trí lại toàn diện Mobile UI/UX (`<= 760px`):**
    - Thu gọn banner đầu trang từ `540px` xuống `248px`, ghim thanh điều hướng nhanh (`.loadout-strip` sticky), đặt Bản Đồ Chiến Dịch ngay phía trên thẻ Tóm tắt nhiệm vụ.
    - Tái cấu trúc thẻ đấu sĩ trên mobile bằng `display: contents` cho `.fighter-stats` giúp toàn bộ 4 thanh chỉ số (`HP`, `Năng lượng`, `Khiên`, `Pin`) trải rộng toàn khung, loại bỏ dòng chữ trùng lặp `.resources`, giúp toàn bộ HUD + Bàn cờ 8×8 + 3 nút Kỹ năng nằm trọn trong một màn hình điện thoại chuẩn (`< 812px`), kèm nút **Chi tiết** mở bảng Nội tại/Module/Nhật ký.
+
+---
+
+## 8. Kiến Trúc Khung Ứng Dụng Trò Chơi Di Động Không Cuộn (`100dvh` Zero-Scroll Mobile App Shell — v3.8)
+
+1. **Khóa Khung Ứng Dụng `100dvh` & Tắt Hoàn Toàn Thanh Cuộn Trên Mobile (`<= 760px`):**
+   - Bổ sung `viewport-fit=cover` trong [`index.html`](file:///d:/xampp/htdocs/12suquan/ver3/index.html) và áp dụng `html, body { height: 100dvh; max-height: 100dvh; overflow: hidden; overscroll-behavior: none }` trong [`src/style.css`](file:///d:/xampp/htdocs/12suquan/ver3/src/style.css) để loại bỏ 100% cuộn dọc/ngang, kể cả khi trình duyệt Safari/Chrome trên iOS/Android hiển thị đồng thời thanh địa chỉ và thanh điều hướng đáy (làm chiều cao thực tế chỉ còn `540px–660px`).
+2. **Co Giãn Vuông Tự Động Theo Cả Chiều Rộng Lẫn Chiều Cao (`container-type: size`):**
+   - Bọc sàn đấu 8×8 trong `.board-stage` và bản đồ Sao Trầm trong `.map-stage` (`flex: 1 1 0; min-height: 0; container-type: size`) với kích thước con `width: min(100cqw, 100cqh); height: min(100cqw, 100cqh)`. Khi chiều cao hiển thị bị thu hẹp bởi thanh công cụ trình duyệt, bàn cờ và bản đồ tự động thu phóng mượt về hình vuông lớn nhất vừa khít khung trống, giữ trọn 64 ô cờ, 3 nút Kỹ năng và thanh trạng thái ngay trong tầm ngón cái mà không bao giờ tràn xuống dưới.
+3. **Trạm Chỉ Huy Phân Tầng Dạng App Game Mobile (Bottom Navigation 3 Tab):**
+   - Chuyển màn hình ngoài trận trên mobile thành 3 màn hình chuyên biệt chuyển tức thì qua thanh `.mobile-tabs` ở đáy (`Chiến dịch`, `Biệt đội 3×2`, `Module 2×3`), loại bỏ hoàn toàn cuộn trang dài trên mọi kích cỡ màn hình di động.
