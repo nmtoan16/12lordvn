@@ -24,25 +24,56 @@ async function perform(action,enemy=false){
  if(!persist()){busy=false;render();return;}
  render();
  const waves=events.filter(e=>e.type==='match'),sw=events.find(e=>e.type==='swap');
+ const skillClears=events.filter(e=>e.type==='skillClear'),specBlasts=events.filter(e=>e.type==='special'),crystals=events.filter(e=>e.type==='crystallize');
  if(!fx.reduced()){
-  if(enemy&&sw&&waves.length){
+  if(sw&&waves.length){
    const board=document.querySelector('.board');
-   if(board){board.innerHTML=boardHTML(waves[0].board,true,-1,false,waves[0].specials);for(const c of sw.cells)board.children[c]?.classList.add('ai-focus');if(!await wait(140,token))return;}
+   if(board){
+    board.innerHTML=boardHTML(waves[0].board,true,-1,false,waves[0].specials);
+    const [a,b]=sw.cells,elA=board.children[a],elB=board.children[b],dx=(b%8-a%8)*100,dy=(Math.floor(b/8)-Math.floor(a/8))*100;
+    if(enemy){elA?.classList.add('ai-focus');elB?.classList.add('ai-focus');if(!await wait(120,token))return;}
+    elA?.style.setProperty('--sx',dx+'%');elA?.style.setProperty('--sy',dy+'%');elA?.classList.add('swap-slide');
+    elB?.style.setProperty('--sx',-dx+'%');elB?.style.setProperty('--sy',-dy+'%');elB?.classList.add('swap-slide');
+    if(!await wait(95,token))return;
+   }
   }
-  for(const wave of waves){
+  if(skillClears.length){
+   const board=document.querySelector('.board');
+   if(board){
+    for(const sc of skillClears){
+     const rects=sc.cells.map(i=>{const el=board.children[i];el?.classList.add('skill-hit');return el?.getBoundingClientRect();}).filter(Boolean);
+     fx.boardBlast(rects,sc.color||'#67ebd5',sc.clearType);
+    }
+    if(!await wait(130,token))return;
+   }
+  }
+  for(const [wi,wave] of waves.entries()){
    if(token!==epoch||view!=='battle')break;
    const board=document.querySelector('.board');if(!board)break;
    board.innerHTML=boardHTML(wave.board,true,-1,false,wave.specials);
+   if(wi===0&&specBlasts.length){
+    for(const sp of specBlasts){
+     const rects=sp.cells.map(i=>board.children[i]?.getBoundingClientRect()).filter(Boolean);
+     fx.boardBlast(rects,sp.kind===3?'#ffe680':'#67ebd5',sp.kind);
+    }
+   }
    for(const i of wave.cells){
     const el=board.children[i];el?.classList.add('pop');
-    const r=el?.getBoundingClientRect();if(r)fx.burst(r.x+r.width/2,r.y+r.height/2,TILES[wave.board[i]]?.color||'#67ebd5',5);
+    const r=el?.getBoundingClientRect();if(r)fx.burst(r.x+r.width/2,r.y+r.height/2,TILES[wave.board[i]]?.color||'#67ebd5',6);
    }
-   if(!await wait(180,token))return;
+   if(!await wait(175,token))return;
   }
  }
  if(token!==epoch)return;
  busy=false;render();
- if(!fx.reduced())document.querySelectorAll('.tile').forEach(el=>el.classList.add('drop'));
+ if(!fx.reduced()){
+  document.querySelectorAll('.tile').forEach(el=>el.classList.add('drop'));
+  for(const cr of crystals){
+   const el=document.querySelector(`[data-cell="${cr.cell}"]`);
+   el?.classList.add('crystallize-pop');
+   const r=el?.getBoundingClientRect();if(r)fx.burst(r.x+r.width/2,r.y+r.height/2,'#ffe680',14,'cross');
+  }
+ }
  fx.play(events);
  if(s.status!=='playing')showResult();else scheduleAI();
 }

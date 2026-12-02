@@ -2,7 +2,7 @@
 
 ## Định hướng thị giác
 
-Thành phố ven biển tương lai, đêm xanh sâu và các mạch sáng cứu hộ. Bảng màu: nền `#080f1b`, mặt nổi `#101c2c`, đường viền `#28394b`, chữ `#edf3ef`, phụ `#a2b4c4`, điểm nhấn `#67ebd5`, cảnh báo/cộng hưởng `#ffb36c`. Chân dung bán hiện thực, giáp có dấu hao mòn và ánh sáng viền. Không dùng bộ nhận diện của phim.
+Thành phố ven biển tương lai, đêm xanh sâu và các mạch sáng cứu hộ theo phong cách **Pixel Hoạt Hình 16/32-bit (Cartoon Pixel Art / HD-2D)**. Bảng màu: nền `#080f1b`, mặt nổi `#101c2c`, đường viền `#28394b`, chữ `#edf3ef`, phụ `#a2b4c4`, điểm nhấn `#67ebd5`, cảnh báo/cộng hưởng `#ffb36c`. Toàn bộ tranh nền, chân dung anh hùng, kẻ địch và biểu tượng đều dùng đồ họa pixel sắc nét (`image-rendering: pixelated`). Không dùng bộ nhận diện của phim.
 
 Trang chỉ huy mở bằng tranh toàn cảnh và lời mời chiến dịch. Sau đó là đội hình 6 người, bản đồ 12 nhiệm vụ với briefing đối chiếu, cuối cùng xưởng module. Trong trận, desktop có ba cột: anh hùng – bàn – đối thủ. Mobile thu HUD vào hai cột, ưu tiên diện tích bàn và ba nút kỹ năng.
 
@@ -24,7 +24,7 @@ Nút, badge và nav giữ một dòng. Tên dài cắt bằng ellipsis; nội du
 | star.svg | Dữ liệu EXP |
 | enemy-*.svg | Biểu tượng hologram phụ, không thay chân dung chính |
 
-Atlas kẻ địch có đường chia hàng thực tế tại y=358/720/1078 trên ảnh 1024×1536. `enemyPortrait` căn lại crop theo tọa độ này. Không cần cắt/lưu 12 ảnh riêng. Chiều rộng ba ô được chia đều. Bộ chân dung anh hùng 1536×1024 dùng CSS 300% × 200%.
+Atlas kẻ địch `enemies.png` có lưới chuẩn 3×4 ô vuông đều nhau (1152×1536, mỗi ô 384×384, CSS `300% × 400%`). Bộ chân dung anh hùng `heroes.png` (1536×1024, mỗi ô 512×512) dùng CSS `300% × 200%`.
 
 ## Chuyển động và âm thanh
 

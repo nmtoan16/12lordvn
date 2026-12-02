@@ -2,7 +2,7 @@ import {HEROES,MISSIONS,MODULES,CHAPTERS,TILES} from './content.js';import {leve
 export const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const icon=(name,alt='')=>`<img src="assets/${name}.svg" alt="${alt}">`;
 export function portrait(id){const i=HEROES.findIndex(h=>h.id===id);return `<span class="portrait" role="img" aria-label="${HEROES[i].name}" style="--px:${i%3*50}%;--py:${Math.floor(i/3)*100}%"></span>`;}
-export function enemyPortrait(id){const row=Math.floor(id/3),ys=[0,358,720,1078],hs=[358,362,358,458];return `<span class="enemy-art" role="img" aria-label="${MISSIONS[id].enemy}" style="--ex:${id%3*50}%;--ey:${ys[row]/(1536-hs[row])*100}%;--eh:${1536/hs[row]*100}%"></span>`;}
+export function enemyPortrait(id){const col=id%3,row=Math.floor(id/3);return `<span class="enemy-art" role="img" aria-label="${MISSIONS[id].enemy}" style="--ex:${col*50}%;--ey:${row*100/3}%;--eh:400%"></span>`;}
 export const traitText=t=>({burn:'Đốt 8 HP ×3 lượt.',heal:'Hồi 40 HP.',shield:'Tạo lá chắn.',drain:'Rút 8 năng lượng.',stun:'Choáng một lượt.',reflect:'Phản lại 35% sát thương HP.',boss:'Sát thương mạnh, tạo khiên và hút năng lượng.'}[t]);
 export function command(p,selected,blocked){
  const m=MISSIONS[selected],lv=level(p.xp),lead=HEROES.find(h=>h.id===p.team[0])||HEROES[0];

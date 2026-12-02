@@ -1,7 +1,171 @@
-import {writeFile} from 'node:fs/promises';import {TILES,MISSIONS} from '../src/content.js';
-const paths={pulse:'M36 7 14 35h14l-4 22 26-32H35Z',flux:'M32 6 53 20v24L32 58 11 44V20Z M32 17 23 33h11l-3 14 13-23H32',heart:'M32 54S8 39 8 23C8 6 27 6 32 19 37 6 56 6 56 23 56 39 32 54 32 54Z',shield:'M32 6 53 15v18c0 13-21 25-21 25S11 46 11 33V15Z M32 17v28M22 30h20',cell:'M25 6h14v7h9v43H16V13h9Z M32 21 23 36h10l-2 12 11-19H31',credit:'M32 5 55 18v28L32 59 9 46V18Z M23 20h18M23 31h18M23 42h18',star:'M32 5 40 23l19 3-14 14 3 19-16-9-16 9 3-19L5 26l19-3Z'};
-for(const t of TILES)await writeFile(`assets/${t.icon}.svg`,`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x2=".5" y2="1"><stop stop-color="#ffffff"/><stop offset=".45" stop-color="${t.color}"/><stop offset="1" stop-color="${t.color}" stop-opacity=".5"/></linearGradient></defs><path d="${paths[t.icon]}" fill="url(#g)" fill-rule="evenodd" stroke="${t.color}" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 18 32 11" fill="none" stroke="white" opacity=".6" stroke-width="2"/></svg>`);
-for(const m of MISSIONS){const c=['#6cbcd6','#ed9e69','#9ce2ac','#b7a9de'][m.id%4],boss=m.id===11;
- await writeFile(`assets/enemy-${m.id}.svg`,`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280"><defs><radialGradient id="g"><stop stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="#07121d" stop-opacity="0"/></radialGradient><linearGradient id="armor" x2="1" y2="1"><stop stop-color="#577082"/><stop offset=".5" stop-color="#142b3b"/><stop offset="1" stop-color="#060e1b"/></linearGradient></defs><circle cx="120" cy="135" r="119" fill="url(#g)"/><g fill="url(#armor)" stroke="${c}" stroke-width="1.5"><path d="M55 260 68 170 97 149h46l29 21 13 90-65-26Z"/><path d="M82 69 120 ${boss?35:52} 158 69 151 130 120 161 89 130Z"/><path d="M71 176 34 189 22 245 62 233M169 176 206 189 218 245 178 233"/><path d="M103 177 120 163 137 177 120 202Z" fill="${c}"/><path d="M86 86 103 101 94 111M154 86 137 101 146 111" fill="#060c16"/>${boss?'<path d="M93 70 68 39 73 12 95 43 106 60M147 70 172 39 167 12 145 43 134 60"/>':`<path d="M84 78 58 ${35+m.id*3} 78 110M156 78 182 ${35+m.id*3} 162 110"/>`}</g><path d="M${boss?'120 78v60':'100 113h12m16 0h12'}" stroke="${c}" stroke-width="${boss?5:4}"/><path d="M84 218 106 229M156 218 134 229" stroke="${c}" stroke-width="2"/><g fill="${c}" opacity=".8"><path d="M27 116 33 126 27 136 21 126Z"/><path d="M213 116 219 126 213 136 207 126Z"/></g></svg>`);
+import {writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {TILES,MISSIONS} from '../src/content.js';
+
+const PALETTES={
+ pulse:{'#':'#120b18',d:'#c44d29',m:'#ff9642',l:'#ffd27d',w:'#ffffff',a:'#ff5e57'},
+ flux: {'#':'#081426',d:'#2b5fa8',m:'#5ca8ff',l:'#a8dcff',w:'#ffffff',a:'#67ebd5'},
+ heart:{'#':'#1b0916',d:'#b83260',m:'#f46b94',l:'#ffb3c8',w:'#ffffff',a:'#ffe0eb'},
+ shield:{'#':'#100b24',d:'#5e47b8',m:'#9c84f7',l:'#d3c6ff',w:'#ffffff',a:'#67ebd5'},
+ cell: {'#':'#071b17',d:'#1f8a68',m:'#4ad9a6',l:'#9ef7d4',w:'#ffffff',a:'#fff275'},
+ credit:{'#':'#1c1306',d:'#b87d1e',m:'#f4c44e',l:'#ffea94',w:'#ffffff',a:'#ff9b42'},
+ star: {'#':'#071924',d:'#2488a8',m:'#56cfe1',l:'#adf3ff',w:'#ffffff',a:'#ffe680'}
+};
+
+const GRIDS={
+ pulse:[
+  '.......#####....',
+  '......#llll#....',
+  '.....#lwmml#....',
+  '....#lwmmm#.....',
+  '...#lwmmm#......',
+  '..#lwmmmm#####..',
+  '..#mmmmmmllll#..',
+  '..#####mmlwml#..',
+  '.....#mmmlwm#...',
+  '....#mmmmlw#....',
+  '....#mmmmmm#....',
+  '...#dmmmm#......',
+  '...#dmmm#.......',
+  '..#ddmm#........',
+  '..#dd#..........',
+  '..###...........'
+ ],
+ flux:[
+  '......####......',
+  '.....#llll#.....',
+  '....#lwmmml#....',
+  '...#lwwmmmml#...',
+  '..#lwmmmmmmmd#..',
+  '..#lmmmaammmmd#.',
+  '.#lmmmawwammmd#.',
+  '.#mmmmawwammmmd#',
+  '.#mmmmmaammmmmd#',
+  '.#dmmmmmmmmmmdd#',
+  '..#dmmmmmmmmdd#.',
+  '..#ddmmmmmmdd#..',
+  '...#ddmmmmdd#...',
+  '....#ddmmdd#....',
+  '.....#dddd#.....',
+  '......####......'
+ ],
+ heart:[
+  '................',
+  '.#####....#####.',
+  '#lllll#..#lllld#',
+  '#lwwmml##lmmmmd#',
+  '#lwwmmmmmmmmmdd#',
+  '#lwmmmmmmmmmmdd#',
+  '#mmmmmmmmmmmmdd#',
+  '.#mmmmmmmmmmdd#.',
+  '.#dmmmmmmmmmdd#.',
+  '..#dmmmmmmmdd#..',
+  '...#dmmmmmdd#...',
+  '....#dmmmdd#....',
+  '.....#dmdd#.....',
+  '......#dd#......',
+  '.......##.......',
+  '................'
+ ],
+ shield:[
+  '......####......',
+  '..####llll####..',
+  '.#llllwwwwllld#.',
+  '.#lwmmmmmmmmmd#.',
+  '.#lwmmawwammmd#.',
+  '.#lmmmawwammmd#.',
+  '.#mmmawwwwammd#.',
+  '.#lmmmawwammmd#.',
+  '.#dmmmawwammdd#.',
+  '..#dmmmaammdd#..',
+  '..#dmmmmmmmdd#..',
+  '...#dmmmmmdd#...',
+  '....#dmmmdd#....',
+  '.....#dddd#.....',
+  '......####......',
+  '................'
+ ],
+ cell:[
+  '.....######.....',
+  '.....#lwwd#.....',
+  '...###mmmm###...',
+  '..#llllllllld#..',
+  '..#lwmmmmmmmd#..',
+  '..#lwmmwwmmmd#..',
+  '..#lwmmawwmmd#..',
+  '..#lmmwwwwmmd#..',
+  '..#lmmmwmmmmd#..',
+  '..#lmmwwmmmmd#..',
+  '..#dmmmmmmmdd#..',
+  '..#dllllllldd#..',
+  '..#dmmmmmmmdd#..',
+  '..#dddddddddd#..',
+  '...##########...',
+  '................'
+ ],
+ credit:[
+  '....########....',
+  '..##llllllll##..',
+  '.#llwwmmmmmmld#.',
+  '#lwwmmddddmmmmd#',
+  '#lwmmddwwddmmmd#',
+  '#lmmmdwwwwdmmmd#',
+  '#lmmmdwmmwdmmmd#',
+  '#mmmmdwwwwdmmdd#',
+  '#mmmmdwmmwdmmdd#',
+  '#dmmmdwwwwdmmdd#',
+  '#dmmmddwwddmmdd#',
+  '#ddmmmddddmmmdd#',
+  '.#ddmmmmmmmmdd#.',
+  '..##dddddddd##..',
+  '....########....',
+  '................'
+ ],
+ star:[
+  '.......##.......',
+  '......#lw#......',
+  '......#lm#......',
+  '.....#lwwm#.....',
+  '.#####lwwm#####.',
+  '#llllwwmmwwllld#',
+  '.#dlwmmmmmmwmd#.',
+  '..#dmmmmmmmmd#..',
+  '...#lmmmmmmd#...',
+  '..#lwmmmmmmmd#..',
+  '.#lwmm####mmdd#.',
+  '.#lmm#....#mdd#.',
+  '.#dd#......#dd#.',
+  '..##........##..',
+  '................',
+  '................'
+ ]
+};
+
+function gridToSvg(rows,pal){
+ assert.equal(rows.length,16);
+ let rects='';
+ for(let y=0;y<rows.length;y++){
+  const r=rows[y];assert.equal(r.length,16,`Row ${y} length ${r.length}`);
+  let x=0;
+  while(x<16){
+   const ch=r[x];
+   if(ch==='.'){x++;continue;}
+   let end=x+1;while(end<16&&r[end]===ch)end++;
+   rects+=`<rect x="${x}" y="${y}" width="${end-x}" height="1" fill="${pal[ch]}"/>`;
+   x=end;
+  }
+ }
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
 }
-console.log('7 tile icons + 12 original enemy illustrations.');
+
+for(const t of TILES){
+ await writeFile(`assets/${t.icon}.svg`,gridToSvg(GRIDS[t.icon],PALETTES[t.icon]));
+}
+
+for(const m of MISSIONS){
+ const accent=['#67ebd5','#ff9642','#77e7bd','#b6a2fa'][m.id%4],boss=m.id===11;
+ const visor=boss?'<rect x="7" y="4" width="2" height="6" fill="#fff7cc"/>':`<rect x="5" y="6" width="2" height="2" fill="${accent}"/><rect x="9" y="6" width="2" height="2" fill="${accent}"/>`;
+ const crown=boss?'<rect x="4" y="1" width="2" height="3" fill="#ffb36c"/><rect x="7" y="0" width="2" height="3" fill="#ffb36c"/><rect x="10" y="1" width="2" height="3" fill="#ffb36c"/>':`<rect x="${3+(m.id%2)}" y="2" width="2" height="2" fill="${accent}"/><rect x="${11-(m.id%2)}" y="2" width="2" height="2" fill="${accent}"/>`;
+ await writeFile(`assets/enemy-${m.id}.svg`,`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect width="16" height="16" fill="#091322"/>${crown}<rect x="4" y="3" width="8" height="7" fill="#182b42"/><rect x="5" y="4" width="6" height="5" fill="#294360"/>${visor}<rect x="3" y="10" width="10" height="5" fill="#142336"/><rect x="6" y="11" width="4" height="3" fill="${accent}"/></svg>`);
+}
+console.log('Generated 7 cartoon pixel-art tile SVGs + 12 pixel-art enemy crests.');

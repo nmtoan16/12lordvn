@@ -209,3 +209,19 @@ flowchart TD
 
 1. **Phạm vi triển khai:** Bạn có đồng ý triển khai **đồng bộ cả 4 trụ cột** (`M1: Ô Quá Tải & Chi Viện Đội Hình`, `M2: Kỹ Năng Tăng Tiến & Module Thức Tỉnh`, `M3: UI/UX & HUD Trực Quan`, `M4: Hoạt Ảnh Bàn Cờ, Số Nhảy & VFX/Audio`) như đề xuất trên không?
 2. **Độ khó & Nhịp độ trận đấu:** Bạn muốn giữ nhịp độ trận đấu cân bằng như hiện tại (trung bình ~3–5 phút/màn, người chơi dễ tạo chuỗi nổ hơn nhờ Ô Quá Tải nhưng Boss Varkhos và các màn Chương III cũng có cảnh báo kỹ năng sắc nét hơn), hay muốn tăng thêm tốc độ thu thập tài nguyên (`Tín dụng` / `Dữ liệu`) để nâng cấp tối đa 6 Module nhanh hơn?
+
+
+---
+
+## 6. Nâng Cấp Đồ Họa Pixel Hoạt Hình & Hiệu Ứng Kỹ Năng HD-2D (v3.6)
+
+### 6.1. Đồng bộ toàn bộ tài nguyên sang phong cách Cartoon Pixel Art 16/32-bit
+- **[`assets/afterglow.png`](file:///d:/xampp/htdocs/12suquan/ver3/assets/afterglow.png) (`1536×864`):** Minh họa pixel hoạt hình toàn cảnh thành phố cảng Sao Trầm, kênh đào phát quang, vành đai nhật thực của Varkhos và 6 anh hùng Dư Quang; chuẩn hóa lưới pixel bằng nearest-neighbor (giảm dung lượng từ 3.35 MB xuống ~531 KB).
+- **[`assets/heroes.png`](file:///d:/xampp/htdocs/12suquan/ver3/assets/heroes.png) (`1536×1024`):** Atlas 3×2 gồm 6 ô vuông `512×512` chân dung pixel hoạt hình cho Lyra, Sora, Nham, Dạ, Kính, Yên trên nền `#0b1628`.
+- **[`assets/enemies.png`](file:///d:/xampp/htdocs/12suquan/ver3/assets/enemies.png) (`1152×1536`):** Atlas 3×4 gồm 12 ô vuông đều nhau `384×384` cho 12 kẻ địch & trùm cuối Varkhos, loại bỏ hoàn toàn độ lệch hàng cũ và căn chuẩn `300% × 400%` trong [`views.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/views.js).
+- **7 icon ô cờ / module (`pulse`, `flux`, `heart`, `shield`, `cell`, `credit`, `star`) & 12 huy hiệu `enemy-*.svg`:** Thiết kế lại trên lưới pixel `16×16` sắc nét (`shape-rendering="crispEdges"`) qua [`scripts/assets.js`](file:///d:/xampp/htdocs/12suquan/ver3/scripts/assets.js).
+
+### 6.2. Hệ thống Hiệu Ứng Kỹ Năng Pixel HD-2D ([`src/effects.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/effects.js), [`src/app.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/app.js))
+- **Bộ đệm điểm ảnh kép (Dual-Pass Pixel Buffer `PX=3`):** Toàn bộ vệt chém, tia sét, tinh thể, mưa tên, chùm khúc xạ lăng kính, bào tử sinh học, sóng xung kích và hạt nổ được vẽ trên bộ đệm phân giải thấp và phóng đại `imageSmoothingEnabled = false` kết hợp lớp phát sáng bloom nhẹ theo phong cách HD-2D.
+- **Phân tầng chiêu thức theo bậc (`slot 0 / 1 / 2`) & Giao thức địch (`trait`):** Tuyệt kỹ bậc 3 và pha mở khóa của Varkhos kích hoạt chớp sáng màn hình (`screenFlash`), chấn động mạnh (`shake-heavy`) và bảng gọi chiêu nổi bật (`.ult-banner`).
+- **Tương tác trực tiếp trên bàn cờ 8×8 (`boardBlast`, `swap-slide`, `crystallize-pop`):** Hiển thị tia laser quét hàng/cột, vụ nổ Siêu Tân Tinh 3×3, hiệu ứng trượt đổi 2 ô và tia sáng kết tinh khi tạo mới Ô Quá Tải.

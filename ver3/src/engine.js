@@ -36,6 +36,12 @@ export function newBattle(profile,index,seed=Date.now()){
  note(s,'Nhiệm vụ bắt đầu. Ghép xung kích để tấn công.');return s;
 }
 function note(s,text){s.log.unshift(text);s.log.length=Math.min(s.log.length,35);}
+function placeSpecial(s,kind){
+ const order=[27,28,35,36,19,20,26,29,34,37,43,44];
+ const target=order.find(i=>!s.specials[i])??s.specials.findIndex(v=>!v);
+ if(target>=0){s.specials[target]=kind;event(s,'crystallize',{cell:target,kind});}
+ else s.specials[27]=Math.max(s.specials[27],kind);
+}
 function event(s,type,data={}){s.events.push({type,...data});}
 function hit(s,side,amount,pierce=false,reflect=true){
  const target=side===0?s.enemy:s.player;let d=Math.max(0,Math.round(amount));
@@ -117,7 +123,7 @@ function resolve(s,side,initial){
  }
  s.chain=chain;
  if(groups.length||!moves(s.board).length){s.board=boardFor(s);s.specials=Array(64).fill(0);note(s,'Bàn cờ tự tái cấu trúc để luôn có nước đi.');event(s,'shuffle');}
- if(s.status==='playing')for(const sp of pendingSpawns){s.specials[sp.cell]=sp.kind;event(s,'crystallize',sp);}
+ if(s.status==='playing')for(const sp of pendingSpawns){s.specials[sp.cell]=Math.max(s.specials[sp.cell]||0,sp.kind);event(s,'crystallize',sp);}
  if(!side&&extra){
   const daFactor=hasHero(s,'da');if(daFactor>0)hit(s,0,Math.round(20*daFactor));
   if(mod(s,5)===3){s.loot+=4;s.data+=4;}
@@ -178,8 +184,8 @@ export function cast(s,index){
  for(const key of ['burn','stun'])if(skill[key])s.enemy[key]=Math.max(s.enemy[key],skill[key]);
  if(skill.reflect)s.player.reflect=skill.reflect+1;if(skill.drain)s.enemy.mana=Math.max(0,s.enemy.mana-skill.drain);
  endCheck(s);
- if(skill.clear!==undefined&&s.status==='playing'){const cells=skillCells(s,skill.clear);event(s,'skillClear',{cells,color:h.color});collect(s,0,cells);resolve(s,0);}
- if(skill.special&&s.status==='playing')s.specials[27]=skill.special;
+ if(skill.clear!==undefined&&s.status==='playing'){const cells=skillCells(s,skill.clear);event(s,'skillClear',{cells,clearType:skill.clear,color:h.color});collect(s,0,cells);resolve(s,0);}
+ if(skill.special&&s.status==='playing')placeSpecial(s,skill.special);
  finish(s,0);return true;
 }
 export function switchHero(s,index){
@@ -190,7 +196,7 @@ export function switchHero(s,index){
  else if(h.id==='sora'){s.enemy.mana=Math.max(0,s.enemy.mana-5);gain(s,0,'mana',4);}
  else if(h.id==='nham')gain(s,0,'shield',14);
  else if(h.id==='da'&&s.enemy.hp>1)hit(s,0,Math.min(s.enemy.hp-1,12),true,false);
- else if(h.id==='kinh'){gain(s,0,'mana',5);s.specials[27]=s.specials[27]||1;}
+ else if(h.id==='kinh'){gain(s,0,'mana',5);placeSpecial(s,1);}
  else if(h.id==='yen'){gain(s,0,'hp',18);gain(s,0,'battery',8);}
  if(mod(s,4)===3){gain(s,0,'mana',5);gain(s,0,'battery',12);}
  note(s,`${h.name} vào trận · Chi viện: ${h.assist.name}!`);
@@ -208,7 +214,7 @@ export function bestMove(s,side=s.turn){
 }
 export function enemyStep(s){
  if(s.turn!==1||s.status!=='playing')return false;s.events=[];const m=MISSIONS[s.mission],e=s.enemy;
- if(e.mana>=18){e.mana-=18;const trait=m.trait;note(s,`${m.enemy} kích hoạt ${trait==='boss'?'Khóa Bình Minh':'giao thức '+trait.toUpperCase()}.`);event(s,'cast',{name:trait==='boss'?'KHÓA BÌNH MINH':'GIAO THỨC '+trait.toUpperCase(),color:'#ff796e',hero:'enemy'});
+ if(e.mana>=18){e.mana-=18;const trait=m.trait;note(s,`${m.enemy} kích hoạt ${trait==='boss'?'Khóa Bình Minh':'giao thức '+trait.toUpperCase()}.`);event(s,'cast',{name:trait==='boss'?'KHÓA BÌNH MINH':'GIAO THỨC '+trait.toUpperCase(),color:trait==='boss'?'#ffb36c':'#ff796e',hero:'enemy',trait,slot:trait==='boss'?2:1});
   hit(s,1,e.attack*(trait==='boss'?3:2));
   if(trait==='shield'||trait==='boss')gain(s,1,'shield',20+s.phase*5);
   if(trait==='heal')gain(s,1,'hp',40);if(trait==='burn')s.player.burn=3;
