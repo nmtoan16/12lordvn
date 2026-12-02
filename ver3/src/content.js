@@ -96,3 +96,17 @@ export const MISSIONS=[
  mission(11,'Đêm cuối cùng','VARKHOS',620,15,'boss','Phá ba lớp khóa của Kẻ Khóa Bình Minh.',['VARKHOS|Ta đã thấy các nền văn minh tự thiêu rụi mình. Ta cho các ngươi một đêm vĩnh viễn để không bao giờ mất nhau.','LYRA|Một thế giới không được lớn lên cũng không thể chữa lành.','VARKHOS|Vậy hãy chứng minh rằng ánh sáng của các ngươi xứng đáng với cái giá ấy.'],'Varkhos gục xuống. Sáu người không chiếm lấy cỗ máy: họ trao các đường dẫn cho thành phố. Bình minh trở lại từ hàng nghìn ô cửa, không từ một bàn tay duy nhất.')
 ];
 export const ENDING=['YÊN|Không phải mọi vết thương đều biến mất khi mặt trời lên.','KÍNH|Nhưng hôm nay, chúng ta có một ngày mới để bắt đầu.','LYRA|Dư Quang, trở về nhà.'];
+export const MAP_NODES=[
+ {id:0,zone:'Bến Cảng',x:22,y:83,align:'right',path:[]},
+ {id:1,zone:'Cầu Treo',x:46,y:78,align:'center',path:[[22,83],[34,81],[46,78]]},
+ {id:2,zone:'Vườn Tảo',x:66,y:72,align:'center',path:[[46,78],[56,80],[66,72]]},
+ {id:3,zone:'Đê Cảng',x:87,y:79,align:'left',path:[[66,72],[77,80],[87,79]]},
+ {id:4,zone:'Đài Kính',x:17,y:53,align:'right',path:[[87,79],[75,60],[50,48],[27,57],[17,53]]},
+ {id:5,zone:'Hầm Đỏ',x:50,y:56,align:'center',path:[[17,53],[34,58],[50,56]]},
+ {id:6,zone:'Tháp Quỹ',x:85,y:49,align:'left',path:[[50,56],[68,53],[85,49]]},
+ {id:7,zone:'Đài Phát',x:31,y:39,align:'right',path:[[85,49],[64,44],[46,43],[31,39]]},
+ {id:8,zone:'Cột Dẫn',x:17,y:24,align:'right',path:[[31,39],[23,31],[17,24]]},
+ {id:9,zone:'Kho Ký Ức',x:79,y:24,align:'left',path:[[17,24],[35,28],[63,28],[79,24]]},
+ {id:10,zone:'Cầu Lõi',x:50,y:35,align:'center',path:[[79,24],[64,31],[50,35]]},
+ {id:11,zone:'VARKHOS',x:50,y:16,align:'center',path:[[50,35],[50,26],[50,16]]}
+];

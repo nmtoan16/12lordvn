@@ -85,6 +85,7 @@ function expandSpecials(s,side,initialCells){
 }
 function collect(s,side,cells,multiplier=1){
  const expanded=expandSpecials(s,side,cells);
+ const preBoard=s.board.slice(),preSpecials=s.specials.slice();
  const counts=Array(7).fill(0);for(const i of expanded)if(s.board[i]>=0)counts[s.board[i]]++;
  const f=side?s.enemy:s.player,boost=side?1:1+mod(s,0)*.1;
  if(counts[0])hit(s,side,counts[0]*f.attack*multiplier*boost*(1+(!side?.15*hasHero(s,'lyra'):0)));
@@ -93,13 +94,19 @@ function collect(s,side,cells,multiplier=1){
  gain(s,side,'shield',Math.round(counts[3]*6*multiplier));gain(s,side,'battery',counts[4]*12);
  if(!side){s.loot+=counts[5]*8;s.data+=counts[6]*4;}
  else{gain(s,side,'mana',counts[5]+counts[6]);}
- event(s,'match',{cells:expanded,counts,side,chain:s.chain+1,board:s.board.slice(),specials:s.specials.slice()});
  for(const i of expanded){s.board[i]=-1;s.specials[i]=0;}
+ const falls=Array(64).fill(0);
  for(let col=0;col<8;col++){
-  const kept=[],keptSpec=[];
-  for(let row=7;row>=0;row--)if(s.board[row*8+col]>=0){kept.push(s.board[row*8+col]);keptSpec.push(s.specials[row*8+col]||0);}
-  for(let row=7;row>=0;row--){const idx=7-row;s.board[row*8+col]=kept[idx]??random(s,7);s.specials[row*8+col]=keptSpec[idx]??0;}
+  const kept=[];
+  for(let row=7;row>=0;row--){const idx=row*8+col;if(s.board[idx]>=0)kept.push({tile:s.board[idx],spec:s.specials[idx]||0,oldRow:row});}
+  const missing=8-kept.length;
+  for(let row=7;row>=0;row--){
+   const idx=7-row,pos=row*8+col,item=kept[idx];
+   if(item){s.board[pos]=item.tile;s.specials[pos]=item.spec;falls[pos]=row-item.oldRow;}
+   else{s.board[pos]=random(s,7);s.specials[pos]=0;falls[pos]=missing;}
+  }
  }
+ event(s,'match',{cells:expanded,counts,side,chain:s.chain+1,board:preBoard,specials:preSpecials,postBoard:s.board.slice(),postSpecials:s.specials.slice(),falls});
  endCheck(s);
 }
 function resolve(s,side,initial){

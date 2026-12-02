@@ -1,5 +1,5 @@
 {
-  "manifestFiles": 34,
+  "manifestFiles": 35,
   "checks": [
     "SHA-256 of every release file",
     "standalone HTTP host under /ver3/",

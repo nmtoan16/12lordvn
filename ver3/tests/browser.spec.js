@@ -12,6 +12,13 @@ for(const width of [375,768,1440])test(`responsive ${width}: complete art, campa
  await page.setViewportSize({width,height:1000});await page.goto(base);await page.waitForFunction(()=>window.Afterglow);await page.waitForLoadState('networkidle');await expect(page.locator('.hero-card')).toHaveCount(6);await noOverflow(page);
  await page.screenshot({path:`evidence/home-${width}.png`,fullPage:width===375});
  await page.locator('[data-action=launch]').click();await expect(page.locator('.dialog-line')).toHaveCount(3);await page.locator('[data-dialog=claim]').click();await page.locator('.board').waitFor();await noOverflow(page);await expect(page.locator('.tile')).toHaveCount(64);
+ if(width===375){
+  const skillBottom=await page.locator('.skill-list').evaluate(el=>el.getBoundingClientRect().bottom);
+  expect(skillBottom).toBeLessThan(812);
+  await page.locator('[data-action=tactical-log]').click();
+  await expect(page.locator('#dialog')).toContainText('BẢNG CHIẾN THUẬT');
+  await page.locator('#close-dialog').click();
+ }
  await page.screenshot({path:`evidence/battle-${width}.png`,fullPage:true});expect(errors).toEqual([]);
 });
 test('team rules, zero-credit upgrades, exactly three modules, frozen loadout',async({browser})=>{
@@ -27,14 +34,22 @@ test('real victory through UI, AI, skills, reward once and next mission',async({
  const p=E.newProfile();p.settings.reduced=true;p.battle=E.newBattle(p,0,42);const {page,context}=await seeded(browser,p);await page.locator('[data-action=resume]').click();
  for(let n=0;n<80;n++){await ready(page);const s=(await page.evaluate(()=>Afterglow.state())).battle;if(s.status!=='playing')break;if(s.player.mana>=10)await page.locator('[data-action=cast][data-id="0"]').click();else await move(page);}
  await ready(page);let current=await page.evaluate(()=>Afterglow.state());expect(current.battle.status).toBe('won');expect(current.unlocked).toBe(1);expect(current.cleared).toEqual([0]);const credits=current.credits;
- await page.screenshot({path:'evidence/victory.png'});await page.reload();await page.locator('[data-action=resume]').click();expect((await page.evaluate(()=>Afterglow.state())).credits).toBe(credits);await page.locator('[data-dialog=claim]').click();await expect(page.locator('[data-action=mission][data-id="1"]')).toBeEnabled();expect((await page.evaluate(()=>Afterglow.state())).battle).toBe(null);await context.close();
+ await page.screenshot({path:'evidence/victory.png'});await page.reload();await page.locator('[data-action=resume]').click();expect((await page.evaluate(()=>Afterglow.state())).credits).toBe(credits);await page.locator('[data-dialog=claim]').click();
+ await expect(page.locator('#world-map')).toBeVisible();await expect(page.locator('.map-node')).toHaveCount(12);
+ await expect(page.locator('[data-action=mission][data-id="1"]')).toBeEnabled();
+ await page.locator('[data-action=mission][data-id="0"]').click();await expect(page.locator('#briefing-card h2')).toHaveText('Tín hiệu từ bến cảng');
+ await page.locator('[data-action=mission][data-id="1"]').click();await expect(page.locator('#briefing-card h2')).toHaveText('Cầu treo vỡ');
+ expect((await page.evaluate(()=>Afterglow.state())).battle).toBe(null);await context.close();
 });
 test('keyboard, swipe, pause and reload preserve exact combat state',async({browser})=>{
  const p=E.newProfile();p.unlocked=1;p.battle=E.newBattle(p,1,42); // mission unlock is set before validation below
  p.unlocked=1;const {page,context}=await seeded(browser,p,{viewport:{width:375,height:1000},hasTouch:true});await page.locator('[data-action=resume]').click();
  await page.locator('[data-action=hint]').click();await expect(page.locator('.hinted')).toHaveCount(2);await page.locator('[data-cell="0"]').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('[data-cell="1"]')).toBeFocused();
  await page.keyboard.press('p');const before=await page.evaluate(()=>Afterglow.state());await expect(page.locator('.turn')).toHaveText('ĐÃ TẠM DỪNG');await page.waitForTimeout(850);expect(await page.evaluate(()=>Afterglow.state())).toEqual(before);await page.keyboard.press('p');
- const m=E.bestMove(before.battle),a=await page.locator(`[data-cell="${m.a}"]`).boundingBox(),b=await page.locator(`[data-cell="${m.b}"]`).boundingBox();await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:5});await page.mouse.up();await ready(page);
+ const m=E.bestMove(before.battle),a=await page.locator(`[data-cell="${m.a}"]`).boundingBox(),b=await page.locator(`[data-cell="${m.b}"]`).boundingBox();
+ await page.evaluate(()=>{window.__boardEl=document.querySelector('.board');window.__tileEl=document.querySelector('[data-cell="0"]');});
+ await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:5});await page.mouse.up();await ready(page);
+ expect(await page.evaluate(()=>window.__boardEl===document.querySelector('.board')&&window.__tileEl===document.querySelector('[data-cell="0"]'))).toBe(true);
  await page.locator('[data-action=pause]').click();const snapshot=await page.evaluate(()=>Afterglow.state());expect(snapshot.battle.board).not.toEqual(before.battle.board);await page.reload();await page.locator('[data-action=resume]').click();const reloaded=await page.evaluate(()=>Afterglow.state());expect(reloaded.battle.board).toEqual(snapshot.battle.board);expect(reloaded.battle.player).toEqual(snapshot.battle.player);expect(reloaded.battle.seed).toBe(snapshot.battle.seed);await context.close();
 });
 test('cannot swipe for the AI during its thinking interval',async({browser})=>{

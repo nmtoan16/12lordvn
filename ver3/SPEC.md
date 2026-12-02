@@ -225,3 +225,18 @@ flowchart TD
 - **Bộ đệm điểm ảnh kép (Dual-Pass Pixel Buffer `PX=3`):** Toàn bộ vệt chém, tia sét, tinh thể, mưa tên, chùm khúc xạ lăng kính, bào tử sinh học, sóng xung kích và hạt nổ được vẽ trên bộ đệm phân giải thấp và phóng đại `imageSmoothingEnabled = false` kết hợp lớp phát sáng bloom nhẹ theo phong cách HD-2D.
 - **Phân tầng chiêu thức theo bậc (`slot 0 / 1 / 2`) & Giao thức địch (`trait`):** Tuyệt kỹ bậc 3 và pha mở khóa của Varkhos kích hoạt chớp sáng màn hình (`screenFlash`), chấn động mạnh (`shake-heavy`) và bảng gọi chiêu nổi bật (`.ult-banner`).
 - **Tương tác trực tiếp trên bàn cờ 8×8 (`boardBlast`, `swap-slide`, `crystallize-pop`):** Hiển thị tia laser quét hàng/cột, vụ nổ Siêu Tân Tinh 3×3, hiệu ứng trượt đổi 2 ô và tia sáng kết tinh khi tạo mới Ô Quá Tải.
+
+
+---
+
+## 7. Nâng Cấp Bản Đồ Hành Quân Kiểu `ver1`, Tối Ưu Hoạt Ảnh Bàn Cờ Không Tải Lại & Tái Thiết Mobile UI/UX (v3.7)
+
+1. **Triệt tiêu lỗi bàn cờ tự tải lại & Tinh chỉnh tốc độ đổi ô ([`src/engine.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/engine.js), [`src/app.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/app.js), [`src/style.css`](file:///d:/xampp/htdocs/12suquan/ver3/src/style.css)):**
+   - Thay thế cơ chế xóa trắng `#app.innerHTML` và `.board.innerHTML` bằng hàm cập nhật tại chỗ `syncBoardDOM()` và `patchFighter()`, giữ nguyên toàn bộ 64 phần tử DOM `.tile` và ảnh đại diện xuyên suốt trận đấu.
+   - Ghi nhận khoảng cách rơi thực tế từng cột (`falls[0..63]`) trong `collect()`: chỉ các ô thực sự rơi/sinh mới (`falls[i] > 0`) mới chạy hoạt ảnh rơi vật lý `225ms`; các cột không bị ăn đứng yên tuyệt đối (`falls[i] === 0`), xóa bỏ hoàn toàn hiệu ứng `.drop` nháy mờ cả 64 ô mỗi lượt.
+   - Tăng thời gian trượt đổi 2 ô hợp lệ từ `95ms` lên `250ms cubic-bezier(.22,1,.36,1)` có nâng khối dẫn hướng (`.swap-lead`), và bổ sung hoạt ảnh trượt đi – bật về `380ms` khi ghép sai (`.invalid-swap`).
+2. **Bản Đồ Chiến Dịch Di Chuyển Trực Quan Tham Khảo `ver1` ([`assets/map.png`](file:///d:/xampp/htdocs/12suquan/ver3/assets/map.png), [`src/content.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/content.js), [`src/views.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/views.js)):**
+   - Vẽ bản đồ tổng quan thành phố đảo Sao Trầm theo 3 tầng địa hình (Bến Cảng → Nội Đô & Tháp Quỹ → Quần Đảo Mây & Thành Khóa Bình Minh) với 12 chốt địa danh (`MAP_NODES`), tuyến đường nối chấm sáng, biểu tượng ổ khóa/song kiếm/dấu chấm than nhiệm vụ (`!`) và quân cờ Chỉ huy (`#map-walker`) bước đi dọc theo lộ trình khi chọn màn hoặc khi vừa giải phóng khu vực mới.
+3. **Bố trí lại toàn diện Mobile UI/UX (`<= 760px`):**
+   - Thu gọn banner đầu trang từ `540px` xuống `248px`, ghim thanh điều hướng nhanh (`.loadout-strip` sticky), đặt Bản Đồ Chiến Dịch ngay phía trên thẻ Tóm tắt nhiệm vụ.
+   - Tái cấu trúc thẻ đấu sĩ trên mobile bằng `display: contents` cho `.fighter-stats` giúp toàn bộ 4 thanh chỉ số (`HP`, `Năng lượng`, `Khiên`, `Pin`) trải rộng toàn khung, loại bỏ dòng chữ trùng lặp `.resources`, giúp toàn bộ HUD + Bàn cờ 8×8 + 3 nút Kỹ năng nằm trọn trong một màn hình điện thoại chuẩn (`< 812px`), kèm nút **Chi tiết** mở bảng Nội tại/Module/Nhật ký.
