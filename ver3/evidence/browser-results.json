@@ -55,7 +55,7 @@
         "testMatch": "**/*.spec.js",
         "timeout": 90000,
         "use": {
-          "baseURL": "http://127.0.0.1:8795/",
+          "baseURL": "http://127.0.0.1:8799/",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -117,12 +117,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2213,
+                  "duration": 1687,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T14:59:10.830Z",
+                  "startTime": "2026-12-02T15:25:53.321Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -151,12 +151,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2006,
+                  "duration": 1719,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T14:59:13.447Z",
+                  "startTime": "2026-12-02T15:25:55.170Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -185,12 +185,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3186,
+                  "duration": 2473,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T14:59:15.474Z",
+                  "startTime": "2026-12-02T15:25:56.903Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -219,12 +219,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4874,
+                  "duration": 5100,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T14:59:18.697Z",
+                  "startTime": "2026-12-02T15:25:59.403Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -253,12 +253,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 32573,
+                  "duration": 30619,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T14:59:23.606Z",
+                  "startTime": "2026-12-02T15:26:04.537Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -287,12 +287,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7499,
+                  "duration": 6308,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T14:59:56.217Z",
+                  "startTime": "2026-12-02T15:26:35.187Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -321,12 +321,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3278,
+                  "duration": 2638,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T15:00:03.739Z",
+                  "startTime": "2026-12-02T15:26:41.505Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -355,12 +355,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2180,
+                  "duration": 1345,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T15:00:07.044Z",
+                  "startTime": "2026-12-02T15:26:44.155Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -389,12 +389,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2659,
+                  "duration": 1641,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T15:00:09.247Z",
+                  "startTime": "2026-12-02T15:26:45.510Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -423,12 +423,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 296,
+                  "duration": 208,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T15:00:11.931Z",
+                  "startTime": "2026-12-02T15:26:47.161Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -442,7 +442,7 @@
           "column": 1
         },
         {
-          "title": "six distinct hero effects, sound and reduced motion settings persist",
+          "title": "six distinct hero effects, synthesized SFX, sound toggle and reduced motion settings persist",
           "ok": true,
           "tags": [],
           "tests": [
@@ -457,12 +457,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 19864,
+                  "duration": 14187,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T15:00:12.249Z",
+                  "startTime": "2026-12-02T15:26:47.378Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -470,7 +470,7 @@
               "status": "expected"
             }
           ],
-          "id": "254a68b5fae918765be2-7c1e50253017eaf87653",
+          "id": "254a68b5fae918765be2-09910872187920decd84",
           "file": "browser.spec.js",
           "line": 84,
           "column": 1
@@ -491,12 +491,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1485,
+                  "duration": 1052,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T15:00:32.150Z",
+                  "startTime": "2026-12-02T15:27:01.581Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -506,7 +506,7 @@
           ],
           "id": "254a68b5fae918765be2-7c8347aac40675a1b34d",
           "file": "browser.spec.js",
-          "line": 88,
+          "line": 99,
           "column": 1
         },
         {
@@ -525,12 +525,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3288,
+                  "duration": 2379,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T15:00:33.653Z",
+                  "startTime": "2026-12-02T15:27:02.642Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -540,7 +540,7 @@
           ],
           "id": "254a68b5fae918765be2-ff9f31d9198579abb3a6",
           "file": "browser.spec.js",
-          "line": 91,
+          "line": 102,
           "column": 1
         }
       ]
@@ -548,8 +548,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-02T14:59:10.365Z",
-    "duration": 87250.61499999999,
+    "startTime": "2026-12-02T15:25:52.984Z",
+    "duration": 72481.813,
     "expected": 13,
     "skipped": 0,
     "unexpected": 0,

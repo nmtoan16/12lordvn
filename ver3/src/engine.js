@@ -21,7 +21,7 @@ export function boardFor(s){
   let tile;do{tile=random(s,7);}while((i%8>=2&&b[i-1]===tile&&b[i-2]===tile)||(i>=16&&b[i-8]===tile&&b[i-16]===tile));b.push(tile);
  }if(moves(b).length)return b;}throw Error('Không tạo được bàn cờ.');
 }
-export function newProfile(){return {version:3,credits:360,xp:0,unlocked:0,cleared:[],team:['lyra','sora','yen'],modules:[0,0,0,0,0,0],equipped:[],battle:null,settings:{sound:false,reduced:false},endingSeen:false};}
+export function newProfile(){return {version:3,credits:360,xp:0,unlocked:0,cleared:[],team:['lyra','sora','yen'],modules:[0,0,0,0,0,0],equipped:[],battle:null,settings:{sound:true,reduced:false},endingSeen:false};}
 const mod=(s,id)=>s.loadout.includes(id)?s.tiers[id]:0;
 export function heroOf(s){return HEROES.find(h=>h.id===s.team[s.active]);}
 export function hasHero(s,id){return heroOf(s)?.id===id?1:s.team.includes(id)?.5:0;}

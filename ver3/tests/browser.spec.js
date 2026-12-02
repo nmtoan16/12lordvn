@@ -81,9 +81,20 @@ test('final boss phase 3 and complete ending UI',async({browser})=>{
  await page.locator('[data-action=cast][data-id="0"]').click();await expect(page.locator('.victory')).toHaveText('BÌNH MINH TRỞ LẠI.');await page.screenshot({path:'evidence/ending.png'});await page.locator('[data-dialog=claim]').click();expect((await page.evaluate(()=>Afterglow.state())).endingSeen).toBe(true);await context.close();
 });
 test('file URL explains how to open HTTP instead of an endless loading screen',async({page})=>{await page.goto(new URL('../index.html',import.meta.url).href);await expect(page.locator('.file-message')).toContainText('Bật Apache');await expect(page.getByRole('link',{name:'Mở Dư Quang trên localhost'})).toHaveAttribute('href','http://localhost/12suquan/ver3/');});
-test('six distinct hero effects, sound and reduced motion settings persist',async({browser})=>{
- for(const hero of HEROES){const p=E.newProfile();p.team=[hero.id];p.unlocked=11;p.battle=E.newBattle(p,11,42);p.battle.player.mana=40;p.battle.player.hp=180;const {page,context}=await seeded(browser,p);await page.locator('[data-action=resume]').click();await page.waitForLoadState('networkidle');await page.locator('[data-action=cast][data-id="1"]').click();await expect(page.locator('.cast-banner').first()).toBeVisible();if(hero.id==='kinh')await page.screenshot({path:'evidence/skill-prism.png',fullPage:true});await context.close();}
- const {page,context}=await seeded(browser,E.newProfile());await page.locator('#settings').click();await page.locator('[data-dialog=sound]').click();await expect(page.locator('[data-dialog=sound]')).toHaveText('Đang bật');await page.locator('[data-dialog=reduced]').click();await expect(page.locator('body')).toHaveClass('reduced');await page.reload();expect((await page.evaluate(()=>Afterglow.state())).settings).toEqual({sound:true,reduced:true});await context.close();
+test('six distinct hero effects, synthesized SFX, sound toggle and reduced motion settings persist',async({browser})=>{
+ for(const hero of HEROES){const p=E.newProfile();p.team=[hero.id];p.unlocked=11;p.battle=E.newBattle(p,11,42);p.battle.player.mana=40;p.battle.player.hp=180;const {page,context}=await seeded(browser,p);await page.locator('[data-action=resume]').click();await page.waitForLoadState('networkidle');const beforeSnd=await page.evaluate(()=>Afterglow.soundCount());await page.locator('[data-action=cast][data-id="1"]').click();await expect(page.locator('.cast-banner').first()).toBeVisible();expect(await page.evaluate(()=>Afterglow.soundCount())).toBeGreaterThan(beforeSnd);if(hero.id==='kinh')await page.screenshot({path:'evidence/skill-prism.png',fullPage:true});await context.close();}
+ const {page,context}=await seeded(browser,E.newProfile());
+ await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#sound-toggle').click();
+ await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','false');
+ const mutedCount=await page.evaluate(()=>Afterglow.soundCount());
+ await page.locator('#codex').click();await page.locator('#close-dialog').click();
+ expect(await page.evaluate(()=>Afterglow.soundCount())).toBe(mutedCount);
+ await page.locator('#settings').click();await expect(page.locator('[data-dialog=sound]')).toHaveText('Đang tắt');
+ await page.locator('[data-dialog=sound]').click();await expect(page.locator('[data-dialog=sound]')).toHaveText('Đang bật');
+ expect(await page.evaluate(()=>Afterglow.lastSound())).toBe('soundOn');
+ await page.locator('[data-dialog=reduced]').click();await expect(page.locator('body')).toHaveClass('reduced');
+ await page.reload();expect((await page.evaluate(()=>Afterglow.state())).settings).toEqual({sound:true,reduced:true});await context.close();
 });
 test('defeat returns to command without losing earned credits or XP',async({browser})=>{
  const p=E.newProfile();p.credits=1234;p.xp=500;p.battle=E.newBattle(p,0,21);p.battle.player.hp=0;p.battle.status='lost';const {page,context}=await seeded(browser,p);await page.locator('[data-action=resume]').click();await expect(page.locator('#dialog')).toContainText('Chúng ta vẫn còn cơ hội.');await page.locator('[data-dialog=claim]').click();const saved=await page.evaluate(()=>Afterglow.state());expect(saved.credits).toBe(1234);expect(saved.xp).toBe(500);expect(saved.battle).toBe(null);await context.close();

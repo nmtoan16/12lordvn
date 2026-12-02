@@ -118,6 +118,8 @@ span.enemy-art{display:block;background-image:url("../assets/enemies.png");backg
 @keyframes walker-step{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-4px) rotate(5deg)}}
 .hero-art-box,.board-stage,.map-stage,.brief-top,.brief-meta{display:block}
 .mob-only-btn,.mobile-tabs{display:none}
+#sound-toggle.sound-on{color:var(--mint);text-shadow:0 0 8px #67ebd566}
+#sound-toggle.sound-off{color:#5d7388;text-decoration:line-through}
 .resume-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;margin-top:14px;background:linear-gradient(90deg,#0f2a30,#102133);border:1px solid var(--mint);border-radius:7px;font-size:12px;color:var(--mint)}
 .resume-info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .resume-btn{padding:6px 12px;font-size:11px;border-color:var(--mint);color:var(--mint)}

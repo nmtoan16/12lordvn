@@ -253,3 +253,14 @@ flowchart TD
    - Chuyển màn hình ngoài trận trên mobile thành 3 màn hình chuyên biệt chuyển tức thì qua thanh `.mobile-tabs` ở đáy (`Chiến dịch`, `Biệt đội 3×2`, `Module 2×3`), loại bỏ hoàn toàn cuộn trang dài trên mọi kích cỡ màn hình di động.
 4. **Cố Định Tuyệt Đối Hình Học HUD Chống Nhảy Bàn Cờ (Zero Layout Shift / CLS = 0):**
    - Khóa cứng chiều cao dòng `.arena` (`132px`), dòng trạng thái `.fighter .effects` (`15px` cố định, giữ hiển thị nhãn `.status-idle` tinh gọn khi chưa có hiệu ứng), thanh `.boss-phases` (định vị tuyệt đối góc phải thẻ Boss), `.board-head` (`13px` chống xuống dòng), `.skill-list` (`46px`) và thẻ `#briefing-card` trên bản đồ để tọa độ bàn cờ 8×8 và bản đồ không dịch chuyển dù xuất hiện nhãn `Đốt`, `Choáng`, `Phản`, `✦ Cấp Cứu`, `CHUỖI ×n` hay pha Boss Varkhos; đồng thời kẹp biên ngang chữ sát thương nổi trong [`effects.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/effects.js).
+
+---
+
+## 9. Hệ Thống Âm Thanh Hiệu Ứng Đa Kênh Web Audio (Procedural SFX Synthesizer — v3.9)
+
+1. **Bộ Tổng Hợp Âm Thanh Chiptune / Sci-Fi RPG Đa Tầng ([`src/effects.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/effects.js)):**
+   - Xây dựng kiến trúc `GainNode` tổng kết hợp `DynamicsCompressorNode` chống vỡ tiếng và giới hạn đa âm (`<= 28` kênh đồng thời), kết hợp sóng dao động (`square`, `triangle`, `sawtooth`, `sine`) và bộ đệm nhiễu trắng qua bộ lọc `BiquadFilterNode` (`lowpass` / `bandpass` / `highpass`) mà không tốn thêm dung lượng tệp âm thanh ngoài.
+2. **Đồng Bộ Âm Thanh Theo Từng Khung Hoạt Ảnh Thực Tế ([`src/app.js`](file:///d:/xampp/htdocs/12suquan/ver3/src/app.js)):**
+   - **Bàn cờ 8×8:** Tiếng chạm chọn/hủy ô (`select`), tiếng lướt đổi 2 khối (`swap`), tiếng báo hiệu AI chọn nước (`aiFocus`), tiếng báo lỗi ghép sai (`invalid`), tiếng nổ chuỗi leo thang ngũ cung `C5 → E6` kèm âm sắc riêng theo 7 loại tài nguyên (`match`), tiếng khối rơi chạm đáy (`land`), tiếng rèn kết tinh Ô Quá Tải (`crystallize`) và tiếng tia laser Xung Tuyến / vụ nổ Siêu Tân Tinh (`special`).
+   - **Kỹ năng & Giao tranh:** 6 chữ ký âm thanh riêng biệt cho **Lyra** (chém kiếm đôi), **Sora** (hồ quang điện từ), **Nham** (chấn địa & giáp tinh thể), **Dạ** (tên xuyên giáp), **Kính** (khúc xạ lăng kính), **Yên** (chuông sinh học), đòn Chi viện đổi người (`assist`), va chạm vật lý/vỡ khiên (`hit`), giao thức kẻ địch (`enemyCast`), còi báo động mở Khóa Bình Minh của Varkhos (`bossPhase`), nhạc hiệu Chiến thắng (`victory`) và Thất bại (`defeat`).
+   - **Trạm chỉ huy & Mobile Unlock:** Tiếng bước chân hành quân trên bản đồ Sao Trầm (`mapStep`), nâng cấp/lắp Module (`upgrade`, `equip`), xuất kích (`launch`), tự động mở khóa `AudioContext` ngay ở thao tác chạm đầu tiên trên iOS Safari/Chrome và bổ sung nút bật/tắt nhanh `♪` (`#sound-toggle`) ngay trên thanh điều hướng.
